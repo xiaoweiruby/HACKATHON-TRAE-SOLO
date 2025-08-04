@@ -78,13 +78,14 @@ export default function Leaderboard() {
 
   /**
    * 获取奖金信息
+   * 更新后的奖金数额
    */
   const getPrizeInfo = (rank: number) => {
     switch (rank) {
-      case 1: return { amount: '¥50,000', title: '一等奖' };
-      case 2: return { amount: '¥30,000', title: '二等奖' };
-      case 3: return { amount: '¥20,000', title: '三等奖' };
-      default: return rank <= 10 ? { amount: '¥5,000', title: '优秀奖' } : null;
+      case 1: return { amount: '¥2,000', title: '一等奖' };
+      case 2: return { amount: '¥1,500', title: '二等奖' };
+      case 3: return { amount: '¥1,000', title: '三等奖' };
+      default: return rank <= 10 ? { amount: 'TRAE周边礼包', title: '优秀奖' } : null;
     }
   };
 
@@ -285,7 +286,7 @@ export default function Leaderboard() {
               🎊 颁奖仪式
             </h2>
             <p className="text-lg mb-6 text-trae-green-100">
-              颁奖仪式将于 2024年3月20日 下午2:00 在线上举行
+              颁奖仪式将于 2025年8月11日 下午3:00 线上线下同步举行
               <br />
               获奖团队将获得奖金、证书和实习机会
             </p>
@@ -320,10 +321,10 @@ const TopProjectCard: React.FC<TopProjectCardProps> = ({ project, rank, isWinner
 
   const getPrizeAmount = (rank: number) => {
     switch (rank) {
-      case 1: return '¥50,000';
-      case 2: return '¥30,000';
-      case 3: return '¥20,000';
-      default: return '¥5,000';
+      case 1: return '¥2,000';
+      case 2: return '¥1,500';
+      case 3: return '¥1,000';
+      default: return 'TRAE周边礼包';
     }
   };
 

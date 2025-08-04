@@ -4,16 +4,28 @@ import { Menu, X, User, LogOut, Settings, Trophy, Upload, Home } from 'lucide-re
 import { useAppStore } from '@/store';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/lib/supabase';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+
+/**
+ * 导航栏组件属性接口
+ */
+interface NavbarProps {
+  user?: SupabaseUser | null;
+}
 
 /**
  * 导航栏组件
  * 包含网站logo、导航菜单、用户状态等功能
  */
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const { currentUser, setCurrentUser } = useAppStore();
   const location = useLocation();
+
+  // 使用Supabase用户或本地用户状态
+  const activeUser = user || currentUser;
 
   // 导航菜单项
   const navItems = [
@@ -23,18 +35,24 @@ export const Navbar: React.FC = () => {
   ];
 
   // 用户相关菜单项
-  const userMenuItems = currentUser ? [
-    ...(currentUser.role === 'participant' ? [{ path: '/submit', label: '提交项目', icon: Upload }] : []),
+  const userMenuItems = activeUser ? [
+    { path: '/submit', label: '提交项目', icon: Upload },
     { path: '/profile', label: '个人中心', icon: User },
-    ...(currentUser.role === 'judge' ? [{ path: '/judge', label: '评委管理', icon: Settings }] : []),
-    ...(currentUser.role === 'admin' ? [{ path: '/admin', label: '活动管理', icon: Settings }] : []),
+    { path: '/judge', label: '评委管理', icon: Settings },
+    { path: '/admin', label: '活动管理', icon: Settings },
   ] : [];
 
   /**
    * 处理登出操作
    */
-  const handleLogout = () => {
-    setCurrentUser(null);
+  const handleLogout = async () => {
+    if (user) {
+      // Supabase 用户登出
+      await supabase.auth.signOut();
+    } else {
+      // 本地用户登出
+      setCurrentUser(null);
+    }
     setIsUserMenuOpen(false);
   };
 
@@ -77,7 +95,7 @@ export const Navbar: React.FC = () => {
 
           {/* 用户菜单 */}
           <div className="hidden md:flex items-center space-x-4">
-            {currentUser ? (
+            {activeUser ? (
               <div className="relative">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -85,10 +103,10 @@ export const Navbar: React.FC = () => {
                 >
                   <div className="w-8 h-8 bg-gradient-to-r from-trae-green-500 to-trae-green-600 rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-medium">
-                      {currentUser.name.charAt(0)}
+                      {user ? (user.email?.charAt(0).toUpperCase() || 'U') : (currentUser?.name?.charAt(0) || 'U')}
                     </span>
                   </div>
-                  <span>{currentUser.name}</span>
+                  <span>{user ? (user.email?.split('@')[0] || '用户') : (currentUser?.name || '用户')}</span>
                 </button>
 
                 {/* 用户下拉菜单 */}
@@ -170,7 +188,7 @@ export const Navbar: React.FC = () => {
                 );
               })}
               
-              {currentUser ? (
+              {activeUser ? (
                 <>
                   <hr className="my-2" />
                   {userMenuItems.map((item) => {
@@ -199,12 +217,16 @@ export const Navbar: React.FC = () => {
                 <>
                   <hr className="my-2" />
                   <div className="space-y-2">
-                    <Button variant="outline" size="sm" className="w-full">
-                      登录
-                    </Button>
-                    <Button variant="primary" size="sm" className="w-full">
-                      注册
-                    </Button>
+                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                      <Button variant="outline" size="sm" className="w-full">
+                        登录
+                      </Button>
+                    </Link>
+                    <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                      <Button size="sm" className="w-full">
+                        注册
+                      </Button>
+                    </Link>
                   </div>
                 </>
               )}

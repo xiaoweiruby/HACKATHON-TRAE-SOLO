@@ -5,6 +5,7 @@ import { useAppStore, initializeMockData } from '@/store';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader, CardContent } from '@/components/ui/Card';
+import Countdown from '@/components/Countdown';
 
 /**
  * 首页组件
@@ -77,13 +78,22 @@ export default function Home() {
               💡 Connect Explorer，开启无限可能的编程之旅。
             </p>
             
-            {/* 活动时间 */}
+            {/* 活动时间和倒计时 */}
             <div className="mb-8">
               <div className="bg-trae-green-900/30 backdrop-blur-sm rounded-xl p-6 border border-trae-green-400/20">
-                <div className="text-center">
+                <div className="text-center mb-6">
                   <div className="text-lg text-trae-green-200 mb-2">活动时间</div>
                   <div className="text-3xl font-bold text-white mb-1">8月10日 10:30</div>
                   <div className="text-sm text-trae-green-300">周六上午，准时开始</div>
+                </div>
+                
+                {/* 倒计时组件 */}
+                <div className="border-t border-trae-green-400/20 pt-6">
+                  <div className="text-lg text-trae-green-200 mb-4">距离活动开始还有</div>
+                  <Countdown 
+                    targetDate={new Date('2024-08-10T10:30:00')} 
+                    className="justify-center"
+                  />
                 </div>
               </div>
             </div>
@@ -94,21 +104,21 @@ export default function Home() {
                 <div className="text-center">
                   <Award className="text-yellow-300 mx-auto mb-2" size={24} />
                   <div className="text-lg font-bold text-white">一等奖</div>
-                  <div className="text-2xl font-bold text-trae-green-300">¥2000</div>
+                  <div className="text-2xl font-bold text-trae-green-300">¥2,000</div>
                 </div>
               </div>
               <div className="bg-trae-green-800/40 backdrop-blur-sm rounded-lg p-4 border border-trae-green-400/30">
                 <div className="text-center">
                   <Award className="text-gray-300 mx-auto mb-2" size={24} />
                   <div className="text-lg font-bold text-white">二等奖</div>
-                  <div className="text-2xl font-bold text-trae-green-300">¥1500</div>
+                  <div className="text-2xl font-bold text-trae-green-300">¥1,500</div>
                 </div>
               </div>
               <div className="bg-trae-green-800/40 backdrop-blur-sm rounded-lg p-4 border border-trae-green-400/30">
                 <div className="text-center">
                   <Award className="text-orange-300 mx-auto mb-2" size={24} />
                   <div className="text-lg font-bold text-white">三等奖</div>
-                  <div className="text-2xl font-bold text-trae-green-300">¥1000</div>
+                  <div className="text-2xl font-bold text-trae-green-300">¥1,000</div>
                 </div>
               </div>
             </div>
