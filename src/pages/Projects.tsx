@@ -165,9 +165,9 @@ export default function Projects() {
               ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
               : 'space-y-6'
           )}>
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project, index) => (
               <ProjectCard
-                key={project.id}
+                key={`${project.id}-${index}`}
                 project={project}
                 className={viewMode === 'list' ? 'flex flex-col md:flex-row' : ''}
               />

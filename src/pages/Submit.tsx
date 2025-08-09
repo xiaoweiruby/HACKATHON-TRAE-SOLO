@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
+import { insertProject } from '@/lib/projects';
+import { supabase } from '@/lib/supabase';
 
 /**
  * 项目提交页面
@@ -168,16 +170,22 @@ export default function Submit() {
     setIsSubmitting(true);
     
     try {
-      // 模拟提交延迟
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      // 使用 Supabase 会话的用户ID，确保通过 RLS 检查
+      const { data: userData, error: userErr } = await supabase.auth.getUser();
+      if (userErr || !userData?.user) {
+        alert('未检测到有效登录会话，请先通过邮箱登录后再提交');
+        return;
+      }
+
+      const supabaseUserId = userData.user.id;
+
       const newProject: Project = {
         id: Date.now().toString(),
         title: formData.title,
         description: formData.description,
         techStack: formData.techStack,
         teamMembers,
-        submittedBy: currentUser.id,
+        submittedBy: supabaseUserId,
         submittedAt: new Date(),
         demoUrl: formData.demoUrl || undefined,
         codeUrl: formData.codeUrl || undefined,
@@ -186,14 +194,22 @@ export default function Submit() {
         averageScore: 0,
         comments: []
       };
+
+      const { data, error } = await insertProject(newProject);
+      if (error) {
+        console.error('提交失败:', error);
+        alert('提交失败：' + (error.message || '请稍后重试'));
+        return;
+      }
+
+      const createdId = (data && (data.id || data["id"])) ? String(data.id || data["id"]) : newProject.id;
+      const savedProject: Project = { ...newProject, id: createdId };
       
-      addProject(newProject);
-      
-      // 跳转到项目详情页
-      navigate(`/projects/${newProject.id}`);
-    } catch (error) {
+      addProject(savedProject);
+      navigate(`/projects/${createdId}`);
+    } catch (error: any) {
       console.error('提交失败:', error);
-      alert('提交失败，请重试');
+      alert('提交失败，请重试：' + (error.message || '未知错误'));
     } finally {
       setIsSubmitting(false);
     }
